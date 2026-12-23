@@ -110,6 +110,19 @@ a{color:inherit}
 .exp{background:#fff;border-radius:24px;padding:34px 20px;text-align:center;box-shadow:0 30px 60px -30px rgba(3,42,29,.5)}
 .exp .ei{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f3d488,#d4a548);font-size:34px}
 .exp h2{margin:0 0 8px;font-size:20px;color:#0a4f37;line-height:1.5}.exp p{margin:0;color:#5c6f66;font-size:14px}
+
+/* Apple Wallet–style stack */
+.wl-tip{text-align:center;font-size:12.5px;color:#d8e8df;font-weight:700;margin:0 0 10px;position:relative;z-index:2}
+.wl{position:relative;transition:height .55s cubic-bezier(.2,.8,.2,1);overflow:hidden;margin:0 -14px;padding:0 14px}.wl-c{left:14px!important;right:14px!important}
+.wl-c{position:absolute;inset:0 0 auto 0;transform-origin:50% 0;transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .4s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wl-c .tk{box-shadow:0 -6px 18px -8px rgba(0,0,0,.45),0 30px 50px -30px rgba(3,42,29,.7)}
+.wl-c.pile{filter:brightness(.92)}
+.wl-c:nth-child(3n+2) .tk{background:linear-gradient(160deg,#11664a,#074430 45%,#042f20)}
+.wl-c:nth-child(3n+3) .tk{background:linear-gradient(160deg,#0b5240,#06362a 45%,#03261b)}
+.wl-hd{gap:10px;min-height:44px}
+.wl-hd img{height:30px}
+.wl-who{flex:1;min-width:0;text-align:right}.wl-who b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wl-who small{display:block;font-size:10.5px;color:#a9c7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.wl,.wl-c{transition:none}}
 @media print{body{background:#fff!important}.top,.hero .cd,.act,.app,.foot{display:none!important}.tk{box-shadow:none}}
 </style>
 </head>
@@ -2447,7 +2460,7 @@ var qrcode = function() {
   function card(k,i,n){
     var st=k.state||'valid',ok=st==='valid'&&!!k.qrValue,loc=[k.fromOffice,k.fromAddress].filter(Boolean).join(' — ');
     return '<div class="tk" data-ticket="'+esc(k.ticketNumber)+'"><div class="tk-in">'+
-      '<div class="hd"><img src="'+LOGO+'" alt="رحّال"><div class="no"><span class="lb">'+(n>1?'تذكرة '+ar(i+1)+' من '+ar(n):'رحلة رقم')+'</span><b>'+(n>1?ar(i+1):esc(k.tripNumber))+'</b></div></div>'+
+      (n>1?'<div class="hd wl-hd"><img src="'+LOGO+'" alt="رحّال"><div class="wl-who"><b>'+esc(k.passengerName)+'</b><small>تذكرة '+ar(i+1)+' من '+ar(n)+' · '+esc(k.fromCity)+' ← '+esc(k.toCity)+'</small></div><div class="no"><span class="lb">مقعد</span><b>'+esc(k.seat)+'</b></div></div>':'<div class="hd"><img src="'+LOGO+'" alt="رحّال"><div class="no"><span class="lb">رحلة رقم</span><b>'+esc(k.tripNumber)+'</b></div></div>')+
       '<div class="co"><b>'+esc(k.company)+'</b><small>تذكرة سفر رسمية · رحلة رقم '+esc(k.tripNumber)+'</small></div>'+
       '<div class="orn"><i></i>'+STAR+STAR+STAR+'<i></i></div>'+
       '<div class="qr">'+(ok?'<div data-testid="ticket-qr">'+qrSvg(k.qrValue)+'</div>':'<div class="void">'+esc(STATE[st]||st)+'<br>غير صالحة للسفر</div>')+'</div>'+
@@ -2483,9 +2496,7 @@ var qrcode = function() {
     var lead=String(k0.passengerName||'').trim().split(/\s+/)[0]||'';
     var pill=anyOk?'<span class="pill" data-testid="ticket-valid">✓ '+(n>1?'التذاكر صالحة للسفر':'التذكرة صالحة للسفر')+'</span>':'<span class="pill bad">'+(n>1?'التذاكر':'التذكرة')+' '+esc(STATE[k0.state]||k0.state||'')+' — غير صالحة للسفر</span>';
     var h=top()+'<div class="hero"><div class="hello">مرحباً '+esc(lead)+' 👋</div><div class="sub">'+(n>1?'تذاكر حجزك مع <b>':'تذكرتك مع <b>')+esc(co.name||k0.company)+'</b> · '+esc(k0.fromCity)+' ← '+esc(k0.toCity)+(n>1?'<br>حجز رقم <span class="ltr">'+esc(D.bookingNumber||k0.bookingNumber)+'</span> · '+ar(n)+' تذاكر':'')+'</div>'+pill+(anyOk?'<div class="cd" data-cd></div>':'')+'</div>';
-    if(n>1){h+='<div class="tabs" role="tablist">'+T.map(function(k,i){return '<button class="tab'+(i?'':' on')+'" data-go="'+i+'" role="tab">'+ar(i+1)+' · '+esc(String(k.passengerName||'مسافر').split(/\s+/)[0])+' · مقعد '+esc(k.seat)+'</button>'}).join('')+'</div>'+
-      '<div class="track" data-track>'+T.map(function(k,i){return '<div class="slide">'+card(k,i,n)+'</div>'}).join('')+'</div>'+
-      '<div class="nav"><button data-prev aria-label="السابقة">›</button><span class="cnt" data-cnt>تذكرة ١ من '+ar(n)+'</span><div class="dots">'+T.map(function(k,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'</div><button data-next aria-label="التالية">‹</button></div>';}
+    if(n>1){h+='<div class="wl-tip" data-wl-tip>اضغط على أي تذكرة لعرضها كاملة</div><div class="wl" data-wl>'+T.map(function(k,i){return '<div class="wl-c" data-i="'+i+'">'+card(k,i,n)+'</div>'}).join('')+'</div>';}
     else h+=card(k0,0,1);
     h+='<div class="act">'+(anyOk?'<button class="b apple" data-w>'+APPLE+' إضافة إلى Apple Wallet</button>':'')+'<div class="row"><button class="b" data-p>🖨 حفظ / طباعة</button>'+(anyOk?'<button class="b" data-share>🔗 مشاركة الرابط</button>':'')+'</div></div><div data-m></div>'+options(co)+foot(co.name||k0.company);
     root.innerHTML=h;document.title=(n>1?'تذاكر سفر':'تذكرة سفر')+' — '+(co.name||k0.company||'رحّال');
@@ -2499,12 +2510,18 @@ var qrcode = function() {
       fetch(base+'/check/'+encodeURIComponent(tok.t)).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok&&j.ok,j:j}})}).then(function(x){
         if(!x.ok){m.innerHTML='<div class="msg err" data-testid="wallet-msg">'+esc(x.j.message||'إضافة التذكرة إلى Apple Wallet غير متاحة حالياً')+'</div>';w.disabled=false;return}
         location.href=base+'/share/'+encodeURIComponent(tok.t);w.disabled=false},function(){m.innerHTML='<div class="msg err">تعذّر الاتصال — تحقق من الإنترنت</div>';w.disabled=false})};
-    var tr=root.querySelector('[data-track]');
-    if(tr){var tabs=root.querySelectorAll('.tab'),dots=root.querySelectorAll('.dots i'),cnt=root.querySelector('[data-cnt]'),pv=root.querySelector('[data-prev]'),nx=root.querySelector('[data-next]'),cur=0;
-      var set=function(i){cur=i;tabs.forEach(function(t,j){t.classList.toggle('on',j===i)});dots.forEach(function(d,j){d.classList.toggle('on',j===i)});cnt.textContent='تذكرة '+ar(i+1)+' من '+ar(n);pv.disabled=i===0;nx.disabled=i===n-1;var tb=tabs[i],tw=root.querySelector('.tabs');if(tb&&tw){var r1=tb.getBoundingClientRect(),r2=tw.getBoundingClientRect();tw.scrollBy({left:(r1.left+r1.width/2)-(r2.left+r2.width/2),behavior:'smooth'})}};
-      var go=function(i){i=Math.max(0,Math.min(n-1,i));var sl=tr.children[i];var L=sl.getBoundingClientRect().left-tr.getBoundingClientRect().left-14;tr.scrollBy({left:L,behavior:'smooth'});set(i)};
-      tabs.forEach(function(t){t.onclick=function(){go(+t.dataset.go)}});pv.onclick=function(){go(cur-1)};nx.onclick=function(){go(cur+1)};
-      var tm;tr.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){var w0=tr.children[0].getBoundingClientRect().width+14,i=Math.round(Math.abs(tr.scrollLeft)/w0);if(i!==cur)set(Math.max(0,Math.min(n-1,i)))},80)},{passive:true});set(0)}
+    var wl=root.querySelector('[data-wl]');
+    if(wl){var cs=[].slice.call(wl.children),tip=root.querySelector('[data-wl-tip]'),open=0,PEEK=84,GAP=18,PILE=11;
+      var lay=function(){var hs=cs.map(function(c){return c.offsetHeight}),H;
+        if(open<0){cs.forEach(function(c,i){c.style.transform='translateY('+(i*PEEK)+'px)';c.style.zIndex=i+1;c.classList.remove('pile','wl-top')});H=(n-1)*PEEK+hs[n-1];tip.textContent='اضغط على أي تذكرة لعرضها كاملة';}
+        else{var j=0;cs.forEach(function(c,i){if(i===open){c.style.transform='translateY(0)';c.style.zIndex=n+5;c.classList.add('wl-top');c.classList.remove('pile');return}
+            var y=hs[open]+GAP+j*PILE,sc=1-(n-2-j)*0.035;c.style.transform='translateY('+y+'px) scale('+sc+')';c.style.zIndex=j+1;c.classList.add('pile');c.classList.remove('wl-top');j++});
+          H=hs[open]+GAP+(n-2)*PILE+PEEK;tip.textContent='تذكرة '+ar(open+1)+' من '+ar(n)+' — اضغط على التذاكر بالأسفل لعرض الكل'}
+        wl.style.height=H+'px'};
+      cs.forEach(function(c,i){c.addEventListener('click',function(e){if(e.target.closest('a'))return;
+        if(open<0){open=i}else if(i===open){open=-1}else{open=-1}
+        lay();if(open>=0){var r=wl.getBoundingClientRect();if(r.top<0)window.scrollBy({top:r.top-12,behavior:'smooth'})}})});
+      lay();addEventListener('resize',lay);setTimeout(lay,60)}
     var cd=root.querySelector('[data-cd]');if(cd){var p=parse(k0.depAt);if(p){var dep=Date.UTC(p.y,p.mo-1,p.d,p.h-3,p.mi);var tick=function(){var ms=dep-Date.now();if(ms<=0){cd.textContent='حان موعد الرحلة — توجّه إلى مكتب الانطلاق';return}var mm=Math.floor(ms/6e4),d=Math.floor(mm/1440),hh=Math.floor(mm%1440/60),mi=mm%60;cd.textContent='متبقٍ على الرحلة: '+(d?ar(d)+' يوم ':'')+(d||hh?ar(hh)+' ساعة ':'')+ar(mi)+' دقيقة'};tick();setInterval(tick,3e4)}}
     bindOpts();
   }
